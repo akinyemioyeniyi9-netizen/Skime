@@ -23,4 +23,11 @@ for doc in ["STACK","ARCHITECTURE","FUNCTIONS","LOG","LICENCES"]:
     assert (root/f"docs/{doc}.md").stat().st_size > 0
 for f in ["ios/project.yml","android/app/build.gradle.kts"]:
     assert "com.skime.pro" in (root/f).read_text()
+# Verify basic repository formatting without relying on a paid service.
+for p in root.rglob("*"):
+    if p.is_file() and p.suffix in {".swift", ".kt", ".kts", ".py", ".json", ".yml", ".sh"}:
+        if any(part in {".build", ".gradle", "build"} for part in p.relative_to(root).parts):
+            continue
+        data = p.read_bytes()
+        assert data.endswith(b"\n") and b"\r" not in data, p
 print("Token drift, text contrast, foundation copy/raw colour checks, identifiers and required documents passed.")

@@ -24,18 +24,30 @@ done
 test "$ready" = 1
 adb shell input keyevent 82
 adb install -r artifacts/SkimePro-debug.apk
-for mode in yes no; do
+for scenario in dark light large; do
+  mode=no
+  scale=1.0
+  if [[ "$scenario" == dark ]]; then mode=yes; fi
+  if [[ "$scenario" == large ]]; then scale=2.0; fi
+  adb shell settings put system font_scale "$scale"
+  test "$(adb shell settings get system font_scale | tr -d '\r')" = "$scale"
   adb shell cmd uimode night "$mode"
   adb shell am force-stop com.skime.pro
   adb shell am start -W -n com.skime.pro/.MainActivity
   ready=0
   for i in $(seq 1 40); do
     kill -0 "$pid"
-    if adb shell uiautomator dump /sdcard/skimepro-window.xml >/dev/null && adb shell cat /sdcard/skimepro-window.xml | grep -q 'Your stage is empty'; then ready=1; break; fi
+    if adb shell uiautomator dump /sdcard/skimepro-window.xml >/dev/null; then
+      xml="$(adb shell cat /sdcard/skimepro-window.xml)"
+      if grep -Fq 'text="SkimePro"' <<< "$xml" && grep -Fq 'text="Stage"' <<< "$xml" && grep -Fq 'text="Your stage is empty"' <<< "$xml" && grep -Fq 'text="Your stage, in your pocket."' <<< "$xml"; then ready=1; break; fi
+    fi
     sleep 1
   done
   test "$ready" = 1
-  adb exec-out screencap -p > "artifacts/android-screens/night-$mode.png"
-  test -s "artifacts/android-screens/night-$mode.png"
+  adb exec-out screencap -p > "artifacts/android-screens/$scenario.png"
+  test -s "artifacts/android-screens/$scenario.png"
 done
-if cmp -s artifacts/android-screens/night-yes.png artifacts/android-screens/night-no.png; then exit 1; fi
+if cmp -s artifacts/android-screens/dark.png artifacts/android-screens/light.png; then exit 1; fi
+
+if cmp -s artifacts/android-screens/light.png artifacts/android-screens/large.png; then exit 1; fi
+adb shell settings put system font_scale 1.0

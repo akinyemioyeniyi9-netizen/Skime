@@ -5,10 +5,16 @@ udid="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=
 xcrun simctl boot "$udid" || true
 xcrun simctl bootstatus "$udid" -b
 project=skimepro/ios/SkimePro.xcodeproj
-for mode in dark light; do
-  xcrun simctl ui "$udid" appearance "$mode"
+for mode in dark light large; do
+  appearance="$mode"
+  category=large
+  if [[ "$mode" == large ]]; then appearance=light; category=accessibility-extra-extra-extra-large; fi
+  xcrun simctl ui "$udid" appearance "$appearance"
+  xcrun simctl ui "$udid" content_size "$category"
   result="$RUNNER_TEMP/skimepro-$mode.xcresult"
   xcodebuild -project "$project" -scheme SkimePro -destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$RUNNER_TEMP/skimepro-sim" -parallel-testing-enabled NO -resultBundlePath "$result" CODE_SIGNING_ALLOWED=NO test
   xcrun xcresulttool export attachments --path "$result" --output-path "artifacts/ios-screens/$mode"
   find "artifacts/ios-screens/$mode" -type f -iname '*.png' | grep -q .
 done
+
+xcrun simctl ui "$udid" content_size large
