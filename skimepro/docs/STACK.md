@@ -1,0 +1,13 @@
+# Stack — P1 candidate, 5 December 2026
+Native SwiftUI (iOS 17+), Jetpack Compose (Android API 26+), separate com.skime.pro IDs.
+- AGP 9.4.0 and Gradle 9.6.1: inherited Skime build baseline; official AGP compatibility https://developer.android.com/build/releases/about-agp and https://docs.gradle.org/9.6.1/release-notes.html.
+- Kotlin 2.4.21 inherited from Skime; official 2.5.0 published 2 December 2026 (https://kotlinlang.org/docs/releases.html). Deliberately retain proven baseline pending CI; do not combine an untested compiler migration with foundations.
+- Compose BOM 2026.11.01 (https://developer.android.com/develop/ui/compose/bom), Activity Compose 1.13.0 (https://developer.android.com/jetpack/androidx/versions/stable-channel).
+- XcodeGen 2.46.0 (https://github.com/yonaskolb/XcodeGen/releases); Xcode runner version to be recorded by CI. JDK 17.
+- JUnit 4.13.2; XCTest platform included.
+Later dependencies (Filament, Media3, storage, networking, screenshots, lint and security tooling) remain unselected for implementation; complete release-note and licence audit for all tools required by doc 06 before P1 acceptance. No paid tools.
+
+CI correction: Compose 1.13.0 AAR metadata requires compileSdk 37.1; use release(37) with minorApiLevel=1 per https://developer.android.com/build. TargetSdk 35/minSdk 26 retained.
+
+## Acceptance evidence and release-note review (5 December 2026)
+Actual successful CI runner: Xcode 26.6, Apple Swift 6.3.3, Gradle 9.6.1 (run 47577794607). Foundation tests use XCTest/XCUITest and JUnit 4, not yet the later component or logic suites. Native system bars follow AndroidX Activity edge-to-edge guidance: https://developer.android.com/develop/ui/compose/system/setup-e2e . Future tooling audit: SwiftLint release notes https://github.com/realm/SwiftLint/releases ; swift-format https://github.com/swiftlang/swift-format/releases ; ktlint https://github.com/ktlint/ktlint/releases ; Detekt stable 1.23.8 per https://github.com/detekt/detekt ; JUnit 5.14.5 release notes https://docs.junit.org/5.14.5/release-notes.html ; swift-snapshot-testing https://github.com/pointfreeco/swift-snapshot-testing/releases ; Robolectric https://github.com/robolectric/robolectric/releases ; Roborazzi https://github.com/takahirom/roborazzi/releases ; Turbine https://github.com/cashapp/turbine/releases ; AndroidX stable Media3 1.11.1 and MediaRouter 1.9.0 per https://developer.android.com/jetpack/androidx/versions . These are audit references, not new dependencies. Unverified version/license rows remain open and must not be marked complete merely because a release page was located.
